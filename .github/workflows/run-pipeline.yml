@@ -1,0 +1,61 @@
+# Runs the whole pipeline on GitHub's servers every time the code changes:
+# simulate data -> Python GWAS -> R GWAS -> check they agree -> save outputs.
+name: Run GWAS pipeline
+
+on:
+  push:
+    branches: [main]
+    paths: ["python/**", "R/**", "requirements.txt", ".github/workflows/**"]
+  workflow_dispatch:        # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write           # lets the workflow commit the outputs back
+
+concurrency:
+  group: gwas-pipeline
+  cancel-in-progress: true
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Simulate the GWAS panel
+        run: python python/simulate_gwas_data.py
+
+      - name: Run the Python pipeline
+        run: python python/gwas_analysis.py
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Install R packages
+        run: Rscript -e 'install.packages("ggplot2")'
+
+      - name: Run the R pipeline
+        run: Rscript R/gwas_analysis.R
+
+      - name: Check R and Python agree
+        run: python python/check_r_vs_python.py
+
+      - name: Save data, results and figures to the repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data results figures
+          if git diff --cached --quiet; then
+            echo "Outputs unchanged."
+          else
+            git commit -m "Update data, results and figures (automated run)"
+            git pull --rebase
+            git push
+          fi
