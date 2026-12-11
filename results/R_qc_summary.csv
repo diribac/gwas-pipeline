@@ -1,0 +1,5 @@
+"step","accessions","snps"
+"raw",300,5000
+"sample missingness",296,5000
+"SNP call rate",296,4880
+"minor allele frequency",296,4280

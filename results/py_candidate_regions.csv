@@ -1,0 +1,3 @@
+chr,start,end,n_sig_snps,lead_snp,lead_pos,lead_p,lead_effect,contains_true_qtl
+2,47108586,48766949,3,S2_48516949,48516949,2.33e-13,0.476,True
+6,37772146,39593038,5,S6_38486324,38486324,1.8e-06,-0.299,True

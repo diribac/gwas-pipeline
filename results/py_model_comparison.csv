@@ -1,0 +1,4 @@
+model,genomic_inflation_lambda,n_significant_bonferroni,n_significant_fdr5
+GLM (naive),5.36,241,1168
+GLM + PCs (Q),1.19,7,17
+"MLM (Q + K, LOCO)",1.252,8,21
